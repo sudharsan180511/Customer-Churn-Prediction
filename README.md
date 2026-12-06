@@ -42,6 +42,14 @@ Random Forest
 The application predicts:
 
 - Churn / Stay
+
+- 
+## 🚀 Live Demo
+
+Try the Customer Churn Prediction application here:
+
+[Click Here to Open Live App](https://customer-churn-prediction-j24gfabtmau3cy8wddhyal.streamlit.app/)
+
 - Churn Probability
 - Risk Level
 
