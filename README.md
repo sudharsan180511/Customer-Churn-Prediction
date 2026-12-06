@@ -119,6 +119,11 @@ The project also includes visualizations to explore customer data, including chu
 
 The main objective is to use Machine Learning to identify potential customer churn, understand customer behavior, and provide an estimated risk assessment through an interactive web application.
 
+
+## 🚀 Live Demo
+
+🌐 [Click here to Test Customer Churn Prediction](YOUR_STREAMLIT_URL)
+
 ## 👨‍💻 Developed By
 
 **Sudharsan**
