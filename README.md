@@ -122,8 +122,9 @@ The main objective is to use Machine Learning to identify potential customer chu
 
 ## 🚀 Live Demo
 
-🌐 [Click here to Test Customer Churn Prediction](YOUR_STREAMLIT_URL)
+🌐 [Click Here to Test Customer Churn Prediction](https://customer-churn-prediction-j24gfabtmau3cy8wddhyal.streamlit.app/)
 
+Try the application live and predict whether a customer is likely to churn!
 ## 👨‍💻 Developed By
 
 **Sudharsan**
