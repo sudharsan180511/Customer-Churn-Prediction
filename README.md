@@ -50,6 +50,10 @@ The application predicts:
 
 ```bash
 streamlit run app/app.py
+
+
+
+
 ## 🚀 Live Demo
 
 Try the Customer Churn Prediction application here:
