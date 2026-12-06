@@ -4,113 +4,183 @@ import pandas as pd
 import joblib
 from pathlib import Path
 
-# Load trained model
-BASE_DIR = Path(__file__).resolve().parent.parent
-model = joblib.load(BASE_DIR / "models" / "churn_model.pkl")
+# --------------------------------------------------
+# PAGE CONFIGURATION
+# --------------------------------------------------
 
-# Page configuration
 st.set_page_config(
-    page_title="Customer Churn Prediction",
+    page_title="Customer Churn Analytics",
     page_icon="📊",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="collapsed"
 )
 
-# Custom Dark Theme CSS
+# --------------------------------------------------
+# LOAD TRAINED MODEL
+# --------------------------------------------------
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+MODEL_PATH = BASE_DIR / "models" / "churn_model.pkl"
+
+@st.cache_resource
+def load_model():
+    return joblib.load(MODEL_PATH)
+
+try:
+    model = load_model()
+except Exception as e:
+    st.error(f"Unable to load model: {e}")
+    st.stop()
+
+
+# --------------------------------------------------
+# CUSTOM DARK THEME
+# --------------------------------------------------
+
 st.markdown("""
 <style>
-
 .stApp {
-    background-color: #0B1120;
+    background: #0B1120;
     color: #F1F5F9;
 }
 
 .block-container {
+    max-width: 1250px;
     padding-top: 2rem;
     padding-bottom: 3rem;
-    max-width: 1200px;
 }
 
-h1, h2, h3 {
+h1, h2, h3, h4 {
     color: #F8FAFC !important;
 }
 
-p, label {
-    color: #CBD5E1 !important;
+p, label, span {
+    color: #CBD5E1;
 }
 
-div[data-testid="stMetric"] {
+/* Header */
+.hero {
+    background: linear-gradient(120deg, #172554, #1E293B);
+    padding: 35px;
+    border-radius: 18px;
+    border: 1px solid #334155;
+    margin-bottom: 30px;
+}
+
+.hero h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+    color: white !important;
+}
+
+.hero p {
+    font-size: 16px;
+    margin-bottom: 0;
+}
+
+/* Input sections */
+.section-card {
+    background: #111C2F;
+    border: 1px solid #293B55;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+/* Input fields */
+div[data-testid="stNumberInput"] input {
     background-color: #172338;
-    border: 1px solid #263750;
-    padding: 22px;
-    border-radius: 14px;
+    color: white;
 }
 
-div[data-testid="stNumberInput"] input,
-div[data-testid="stSelectbox"] div {
+div[data-testid="stSelectbox"] > div > div {
     background-color: #172338;
-    color: #F8FAFC;
+    color: white;
 }
 
-.stButton > button,
-.stFormSubmitButton > button {
-    background-color: #2563EB;
+/* Buttons */
+.stFormSubmitButton button {
+    background: linear-gradient(90deg, #2563EB, #4F46E5);
     color: white;
     border: none;
     border-radius: 10px;
-    padding: 12px 25px;
-    font-weight: 600;
+    min-height: 48px;
+    font-weight: 700;
+    font-size: 16px;
     width: 100%;
 }
 
-.stButton > button:hover,
-.stFormSubmitButton > button:hover {
-    background-color: #1D4ED8;
+.stFormSubmitButton button:hover {
+    background: #1D4ED8;
     color: white;
-    border: none;
 }
 
+/* Result cards */
+.result-card {
+    padding: 25px;
+    border-radius: 15px;
+    min-height: 135px;
+    border: 1px solid;
+}
+
+.probability-card {
+    background: #172338;
+    border: 1px solid #293B55;
+    padding: 25px;
+    border-radius: 15px;
+    margin-top: 15px;
+}
+
+/* Dataframe */
 div[data-testid="stDataFrame"] {
-    border: 1px solid #263750;
-    border-radius: 10px;
+    border: 1px solid #293B55;
+    border-radius: 12px;
 }
 
+/* Divider */
 hr {
-    border-color: #263750;
+    border-color: #293B55;
 }
 
+.footer {
+    text-align: center;
+    color: #64748B;
+    font-size: 13px;
+    padding-top: 25px;
+}
 </style>
 """, unsafe_allow_html=True)
 
 
-# Header
+# --------------------------------------------------
+# HEADER
+# --------------------------------------------------
+
 st.markdown("""
-<div style="
-    background: linear-gradient(120deg, #172554, #172338);
-    padding: 30px;
-    border-radius: 16px;
-    border: 1px solid #263750;
-    margin-bottom: 25px;
-">
-    <h1 style="margin:0; color:#FFFFFF;">
-        📊 Customer Churn Prediction
-    </h1>
-    <p style="color:#CBD5E1; margin-top:10px;">
-        AI-powered customer analytics and churn risk assessment
-    </p>
+<div class="hero">
+    <h1>📊 Customer Churn Prediction</h1>
+    <p>AI-powered customer analytics and intelligent churn risk assessment</p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# Customer Input Section
+# --------------------------------------------------
+# CUSTOMER INFORMATION
+# --------------------------------------------------
+
 st.subheader("👤 Customer Information")
-st.write("Enter the customer details below to predict churn probability.")
+
+st.write(
+    "Enter the customer details below to analyze "
+    "the probability of customer churn."
+)
 
 with st.form("customer_form"):
 
     col1, col2 = st.columns(2)
 
     with col1:
-        st.markdown("### Personal Details")
+        st.markdown("### 👤 Personal Details")
 
         age = st.number_input(
             "Age",
@@ -143,7 +213,7 @@ with st.form("customer_form"):
         )
 
     with col2:
-        st.markdown("### Subscription Details")
+        st.markdown("### 💳 Subscription Details")
 
         support_calls = st.number_input(
             "Support Calls",
@@ -176,11 +246,15 @@ with st.form("customer_form"):
     st.markdown("---")
 
     submitted = st.form_submit_button(
-        "🔮 Predict Customer Churn"
+        "🔮 Predict Customer Churn",
+        use_container_width=True
     )
 
 
-# Prediction
+# --------------------------------------------------
+# PREDICTION
+# --------------------------------------------------
+
 if submitted:
 
     customer_data = pd.DataFrame({
@@ -196,22 +270,47 @@ if submitted:
         "Last Interaction": [last_interaction]
     })
 
-    prediction = model.predict(customer_data)[0]
+    try:
+        prediction = model.predict(customer_data)[0]
+        probability = model.predict_proba(customer_data)[0][1]
 
-    probability = model.predict_proba(customer_data)[0][1]
+    except Exception as e:
+        st.error(f"Prediction failed: {e}")
+        st.stop()
 
-    # Risk level
+    probability_percent = probability * 100
+
+    # Risk assessment
     if probability < 0.30:
         risk = "Low Risk"
         risk_color = "#22C55E"
+        risk_bg = "#10291F"
 
     elif probability < 0.60:
         risk = "Medium Risk"
         risk_color = "#F59E0B"
+        risk_bg = "#302510"
 
     else:
         risk = "High Risk"
         risk_color = "#EF4444"
+        risk_bg = "#301719"
+
+    # Prediction result
+    if prediction == 1:
+        result_text = "Customer is likely to CHURN"
+        result_icon = "⚠️"
+        result_color = "#EF4444"
+        result_bg = "#301719"
+    else:
+        result_text = "Customer is likely to STAY"
+        result_icon = "✅"
+        result_color = "#22C55E"
+        result_bg = "#10291F"
+
+    # --------------------------------------------------
+    # RESULTS DASHBOARD
+    # --------------------------------------------------
 
     st.markdown("---")
     st.subheader("📈 Prediction Results")
@@ -219,41 +318,63 @@ if submitted:
     result_col1, result_col2 = st.columns(2)
 
     with result_col1:
-        if prediction == 1:
-            st.error("⚠️ Customer is likely to CHURN")
-        else:
-            st.success("✅ Customer is likely to STAY")
-
-    with result_col2:
         st.markdown(
             f"""
-            <div style="
-                background-color:#172338;
-                padding:15px;
-                border-radius:12px;
-                border-left:5px solid {risk_color};
-            ">
-                <p style="margin:0;">Risk Assessment</p>
-                <h2 style="color:{risk_color}; margin:5px 0;">
-                    {risk}
-                </h2>
+            <div class="result-card"
+                 style="background:{result_bg};
+                        border-color:{result_color};
+                        border-left:6px solid {result_color};">
+                <h3 style="color:{result_color};">
+                    {result_icon} {result_text}
+                </h3>
+                <p>Machine Learning Prediction</p>
             </div>
             """,
             unsafe_allow_html=True
         )
 
-    st.markdown("### Churn Probability")
+    with result_col2:
+        st.markdown(
+            f"""
+            <div class="result-card"
+                 style="background:{risk_bg};
+                        border-color:{risk_color};
+                        border-left:6px solid {risk_color};">
+                <p>Risk Assessment</p>
+                <h1 style="color:{risk_color};">{risk}</h1>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
-    st.metric(
-        label="Probability",
-        value=f"{probability:.2%}"
+    # --------------------------------------------------
+    # CHURN PROBABILITY
+    # --------------------------------------------------
+
+    st.markdown("### 📊 Churn Probability")
+
+    st.markdown(
+        f"""
+        <div class="probability-card">
+            <p>Estimated Churn Probability</p>
+            <h1 style="font-size:42px;">
+                {probability_percent:.2f}%
+            </h1>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
     st.progress(float(probability))
 
     st.caption(
-        "This percentage represents the model's estimated probability of churn."
+        "This percentage represents the model's estimated "
+        "probability of customer churn."
     )
+
+    # --------------------------------------------------
+    # CUSTOMER DETAILS
+    # --------------------------------------------------
 
     st.markdown("---")
     st.subheader("📋 Customer Details")
@@ -265,5 +386,20 @@ if submitted:
     )
 
     st.caption(
-        "Prediction generated using the trained Machine Learning model."
+        "Prediction generated using the trained "
+        "Machine Learning model."
     )
+
+
+# --------------------------------------------------
+# FOOTER
+# --------------------------------------------------
+
+st.markdown("---")
+
+st.markdown("""
+<div class="footer">
+    Customer Churn Prediction System |
+    Powered by Machine Learning
+</div>
+""", unsafe_allow_html=True)
